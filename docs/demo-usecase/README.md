@@ -154,7 +154,7 @@ Full-volume tenants built by a generator script that drives the real commands, n
 
 | Tenant | Spec | Status |
 |---|---|---|
-| `djlogistics` | [showcase/dj-logistics/usecase.md](./showcase/dj-logistics/usecase.md) — DJ Logistics (US HQ, India agency for 6 principals, Dubai forwarding), Jan–Jun 2026 | 🟡 Phase 1 + Dubai Jan–Jun done; India January verified, Feb–Jun pending (§21) |
+| `djlogistics` | [showcase/dj-logistics/usecase.md](./showcase/dj-logistics/usecase.md) — DJ Logistics (US HQ, India agency for 6 principals, Dubai forwarding), Jan–Jun 2026 | ✅ All four phases done and verified, Jan–Jun; on the demo server as `djlogistics` (§21) |
 
 ## Workflow — when does demo data get authored?
 

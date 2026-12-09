@@ -1076,13 +1076,14 @@ Also checked:
 
 ## 21. Generation log (2026-11-24)
 
-**Where it stands:**
+**Where it stands:** all four phases are done and every check passes.
 - **Phase 1 (group and masters):** done.
 - **Phase 3 (Dubai forwarding, Jan–Jun):** done; every month verified.
-- **Phase 2 (India agency):** January is verified exactly. February–June is paused at 4 Feb, the first month-end close, waiting for the run to be allowed to continue in the build session.
-- **Phase 4 (group checks):** runs after Phase 2 (`phase4.py`).
+- **Phase 2 (India agency, Jan–Jun):** done; volumes, revenue, the June accrual and every D&D line equal the plan. Months January–May are closed for all six principals except Lantern's May close, which its open dispute holds on purpose (D4). June is validated but not closed: the story ends on 30 June, before June's close.
+- **Phase 4 (group checks):** passes (`phase4.py`).
+- **Server copy:** the tenant is copied, files included, to the demo server on v0.3.2 as `djlogistics`, published at `djlogistics.maargsetu.com`. The six agency sweep jobs are switched off in the copy, so the real clock never acts on a story that ends on 30 June.
 
-### 21.1 Results so far
+### 21.1 Results
 
 | Stream | Measure | Plan | Actual |
 |---|---|---|---|
@@ -1091,18 +1092,21 @@ Also checked:
 | Dubai, Jan–Jun | Revenue (USD) | 2,701,393.00 | 2,701,393.00, exact for every lane-month |
 | Dubai, Jan–Jun | Gross margin | — | 13.34% (13.14% AE→US, 14.95% IN→AE) |
 | Dubai, Jan–Jun | Quotes | 726 | 528 accepted · 146 lost · 31 expired · 11 sent · 10 approved |
-| India, Jan | Import TEU / boxes / B/Ls | 421 / 263 / 131 | 421 / 263 / 131 |
-| India, Jan | Export TEU / boxes / bookings | 212 / 146 / 81 | 212 / 146 / 81 |
-| India, Jan | Revenue to date (USD) | 125,269.98 | 125,269.95 |
-| India, Jan | D&D lines, engine against plan | 186 | 186 identical (calendar days, start day excluded) |
+| India, Jan–Jun | Import TEU / boxes / B/Ls | 2,655 / 1,660 / 830 | 2,655 / 1,660 / 830, exact for every principal-month |
+| India, Jan–Jun | Export TEU / boxes / bookings | 1,321 / 911 / 506 | 1,321 / 911 / 506, exact for every principal-month |
+| India, Jan–Jun | Revenue to date (USD): billings + D&D on completed cycles | 1,119,959.79 | 1,119,960.25 |
+| India, Jan–Jun | D&D accrued at 30 June on bookings whose cycle is still open (USD) | 35,960.00 to 30 June (96,615.00 over the full cycles) | 35,960.00 |
+| India, Jan–Jun | D&D lines, engine against plan | 3,270: 3,320 less 7 demurrage and 43 detention clocks not started at the accrual | 3,270 identical (calendar days, start day excluded) |
+| India, Jan–Jun | Period closures | 29 closed, Lantern May held (D4), 6 June validated | the same |
 
-Planned India revenue for Jan–Jun is USD 1,216,574.79: billings 691,449.79 plus D&D 525,125.00.
+Planned India revenue for Jan–Jun is USD 1,216,574.79: billings 691,449.79 plus D&D 525,125.00. Of the D&D, 96,615.00 belongs to bookings whose cycle is still open at the cut-off. The June accrual estimates their clocks to 30 June, and the plan lines it is checked against end there too (`dnd_lines(b, until)`).
 
 ### 21.2 Workarounds that live in this tenant only
 
 - **Generator event drain:** the generator drains events with a positive timeout and runs handlers as system.
 - **Tenant-only roles:** roles named `djl_sc_*` (`SHOWCASE_GRANTS` in `plan/group.py`) grant the domain commands that no shipped role can run yet (security Enhancement 05), plus a few create and update grants on child models.
 - **Booking settings:** agency bookings use three tenant settings so a booking needs no handover or quote.
+- **Document gate grant:** I23 and A18 hold `execute` on `logistics.document` so the billing gate's document check runs (§21.3).
 
 ### 21.3 Product defects found by the run
 
@@ -1124,6 +1128,11 @@ Planned India revenue for Jan–Jun is USD 1,216,574.79: billings 691,449.79 plu
 | 12 | `logistics.profitability.recompute` always raised | `shipment_profitability.py` |
 | 13 | Non-admins got uuid fallback document numbers (9 numbering helpers) | `foundation/base/services/sequence_counter.py` |
 | 14 | Quote approval rules were numbered against the engine's order, so low-margin quotes never reached pricing | `approval_rules_crm_quote.xml` |
+| 15 | Agency period close and reopen always failed | `agency_reports/services/reporting_actions.py` |
+| 16 | Posting or rejecting a charge left its finance hand-off waiting, so every posted charge later blocked month-end as an unanswered hand-off | `agency_charges` (`finance_handoff.record_response`), one-off upgrade scripts in agency_charges 1.0.1 and agency_reports 1.1.1 |
+| 17 | Release images left out app upgrade scripts | `pyproject.toml` package-data |
+
+Defects 15–17 shipped in v0.3.2.
 
 **Logged, not fixed:**
 - Security [Enhancement 05](../../../../roadmap/foundation/security/enhancements/05-per-command-permissions.md): per-command permissions.
@@ -1147,5 +1156,7 @@ Planned India revenue for Jan–Jun is USD 1,216,574.79: billings 691,449.79 plu
   - `notify` and `notify_party` role codes disagree.
   - Issuing an HBL number does not set the bill to issued.
   - Auto-approved cases record the submitter as the decider.
+  - The document gate check (`logistics.document.gate.check`) needs `execute` on `logistics.document` rather than on its own model; the showcase grants it to I23 and A18 (§21.2).
+  - From 1 Jan to 24 Feb the Dubai quote workflow could not notify a REVIEWER in the Dubai Sales team: 277 `team_role_lookup_failed` events, `no_assignee`.
 
 **Deviation caused by defect 14:** all 726 Dubai quotes were decided by A2. The corrected rule order applies to quotes created after the tenant is next migrated.
