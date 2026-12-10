@@ -580,7 +580,7 @@ Per TEU, these come to agency import ≈ 332, agency export ≈ 156, AE→US ≈
 | D+5 | I6 / I7 | `set_operational_status arrived` (the principal's Jebel Ali agent reports arrival) → `nvocc.cro.complete` | the agency's scope ends |
 | D+30 | I11 / I12 | `nvocc.bl.close` | `closed` |
 
-**Variant:** 2% post-issue B/L amendment — `nvocc.bl.amendment` create → `submit` → I10 `record_decision(approved)` → `apply`. These are header fields only (consignee address, marks).
+**Variant:** 2% post-issue B/L amendment — `nvocc.bl.amendment` create → `submit` → I10 approves the case (`ir.approval.case.decide`) → `apply`. These are header fields only (consignee address, marks).
 
 ### 10.3 Agency month-end (per principal; business day 3 of the following month, 17:00 IST)
 
