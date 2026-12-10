@@ -63,7 +63,7 @@ would never be written.
 |---|---|---|
 | `nvocc.principal` | 2 — both `draft`, driven by workflow commands | NAM-01, NAM-24, BR-NAM-05/06 |
 | `nvocc.principal.entitlement` | 4 — three for the rules, one (Enh 01) so the Bluewater import can be walked | NAM-02, NAM-03, NAM-04 |
-| `nvocc.principal.agent` | 2 | NAM-13 |
+| `nvocc.principal.agent` | 8 — Maersk origin, destination and local, Bluewater origin and destination here; Sealink origin, destination and US overseas ship with Sealink in `agency_booking`. The same two parties act for all three lines, because an agent relation is per principal | NAM-13 |
 | `nvocc.numbering.rule` | 2 | NAM-19, BR-NAM-12 |
 | `nvocc.integration.partner` | 2 — one `active` production, one `testing` | NAM-18, BR-NAM-16 |
 | `ir.rbac.role.binding` | 3 | NAM-23, NAM-25 — see below |
@@ -141,6 +141,7 @@ principals without cloning it.
 | `base.admin_user` | foundation.base | Head-office entitlement subject (production seed) |
 | `base.demo_user_priya` | foundation.base | Branch-scoped + finance entitlement subject (demo seed) |
 | `base.demo_partner_co_001` / `_co_002` | foundation.base | Origin and destination agent parties |
+| `base.demo_partner_co_014` / `_co_018` | foundation.base | Maersk's local agent (NCR Logistics), Sealink's US overseas agent (Pacific Logistics) |
 | `base.demo_partner_co_003` | foundation.base | Mumbai Port Terminal integration party |
 | `base.country_dk` / `base.country_sg` | foundation.base | Principal country of registration |
 | `agency_numbering.sequence_bl` / `agency_numbering.sequence_cro` | this module | Numbering-rule bindings |
